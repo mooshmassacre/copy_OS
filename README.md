@@ -172,3 +172,7 @@ Local automated tests cover both modes, configuration, retries, corruption rejec
 
 See [PERFORMANCE.md](PERFORMANCE.md) for local measurements and their limits.
 
+
+## File dates
+
+Newly copied files retain their source modification and access times when supported. On macOS and Windows, COPY_OS also attempts to preserve creation time. The destination filesystem or network server may reject or round timestamps; any detected problems are recorded in the log and final report. Unix metadata-change time (ctime) is controlled by the operating system and cannot be restored as an edit date. Files skipped as up to date are not repaired, and folder dates are not preserved. The macOS implementation was tested locally in fast and secure modes; the Windows creation-time implementation still needs testing on Windows.

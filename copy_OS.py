@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 @moosmassacre <mooshmassacre@mail.com>
 
-# COPY_OS 1.8 — Windows/macOS unified build.
+# COPY_OS 1.8 — local test build.
 # Fast/secure copying, keyboard controls, responsive scanning, configuration,
 # transfer statistics and detailed error reports.
 import os
@@ -20,6 +20,66 @@ import json
 import errno
 from pathlib import Path
 from datetime import datetime
+
+
+# Preserve timestamps on the temporary file after verification and before replacement.
+# ctime on Unix is metadata-change time, not creation time, and cannot be set.
+def preserve_file_dates(source_info, target):
+    import ctypes
+    warnings = []
+    try:
+        os.utime(target, ns=(source_info.st_atime_ns, source_info.st_mtime_ns))
+        actual = target.stat()
+        if abs(actual.st_mtime_ns - source_info.st_mtime_ns) > 2_000_000_000:
+            warnings.append("destination did not retain modification time")
+    except OSError as error:
+        warnings.append(f"could not preserve access/modification time: {error}")
+    try:
+        if sys.platform == "darwin":
+            birth = getattr(source_info, "st_birthtime", None)
+            if birth is None:
+                raise OSError("source creation time is unavailable")
+            class AttrList(ctypes.Structure):
+                _fields_ = [("bitmapcount", ctypes.c_uint16), ("reserved", ctypes.c_uint16),
+                            ("commonattr", ctypes.c_uint32), ("volattr", ctypes.c_uint32),
+                            ("dirattr", ctypes.c_uint32), ("fileattr", ctypes.c_uint32),
+                            ("forkattr", ctypes.c_uint32)]
+            class Timespec(ctypes.Structure):
+                _fields_ = [("tv_sec", ctypes.c_long), ("tv_nsec", ctypes.c_long)]
+            ns = int(birth * 1_000_000_000)
+            timestamp = Timespec(ns // 1_000_000_000, ns % 1_000_000_000)
+            attrs = AttrList(5, 0, 0x00000200, 0, 0, 0, 0) # ATTR_CMN_CRTIME
+            libc = ctypes.CDLL(None, use_errno=True)
+            libc.setattrlist.argtypes = [ctypes.c_char_p, ctypes.POINTER(AttrList), ctypes.c_void_p, ctypes.c_size_t, ctypes.c_ulong]
+            libc.setattrlist.restype = ctypes.c_int
+            if libc.setattrlist(os.fsencode(target), ctypes.byref(attrs), ctypes.byref(timestamp), ctypes.sizeof(timestamp), 0) != 0:
+                code = ctypes.get_errno(); raise OSError(code, os.strerror(code))
+            actual_birth = getattr(target.stat(), "st_birthtime", None)
+            if actual_birth is None or abs(actual_birth - birth) > 2:
+                raise OSError("destination did not retain creation time")
+        elif sys.platform == "win32":
+            from ctypes import wintypes
+            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+            kernel.CreateFileW.restype = wintypes.HANDLE
+            kernel.SetFileTime.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.FILETIME), ctypes.c_void_p, ctypes.c_void_p]
+            kernel.SetFileTime.restype = wintypes.BOOL
+            kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+            handle = kernel.CreateFileW(str(target), 0x100, 7, None, 3, 0x80, None)
+            if handle == ctypes.c_void_p(-1).value: raise ctypes.WinError(ctypes.get_last_error())
+            try:
+                ticks = int((getattr(source_info, "st_birthtime", source_info.st_ctime) + 11644473600) * 10000000)
+                ft = wintypes.FILETIME(ticks & 0xffffffff, ticks >> 32)
+                if not kernel.SetFileTime(handle, ctypes.byref(ft), None, None): raise ctypes.WinError(ctypes.get_last_error())
+            finally: kernel.CloseHandle(handle)
+            actual = target.stat()
+            if abs(getattr(actual, "st_birthtime", actual.st_ctime) - getattr(source_info, "st_birthtime", source_info.st_ctime)) > 2:
+                raise OSError("destination did not retain creation time")
+        else:
+            warnings.append("creation time preservation is not supported on this platform")
+    except (OSError, AttributeError, OverflowError) as error:
+        warnings.append(f"could not preserve creation time: {error}")
+    return warnings
 
 
 # Classify known system codes; preserve the original exception for diagnosis.
@@ -61,6 +121,8 @@ def save_report(e, log_file):
         f"Copied: {e.copied} | Skipped: {e.skipped} | Simulated: {e.simulated} | Copy failures: {e.failures}",
         f"Failed attempts: {e.failed_attempts}",
         f"Last stage: {e.current_stage}", f"Last path: {e.current_path or '--'}",
+        f"Date preservation warnings: {len(e.metadata_warnings)}",
+        *[f"- {item}" for item in e.metadata_warnings],
         "", "FAILURES AND INCIDENTS:",
     ]
     if not e.failure_details:
@@ -486,6 +548,7 @@ class Statistics:
     current_stage: str = "Initialization"
     current_path: str = ""
     failure_details: list = field(default_factory=list)
+    metadata_warnings: list = field(default_factory=list)
 
     @property
     def speed(self):
@@ -857,6 +920,13 @@ def copy_with_retry(
             if (source_stat_final.st_size != source_stat_start.st_size or
                     source_stat_final.st_mtime_ns != source_stat_start.st_mtime_ns):
                 raise IOError("The source changed before replacement; retrying the copy.")
+            stage = "preserve file dates"
+            e.current_stage = stage
+            date_warnings = preserve_file_dates(source_stat_start, temp)
+            for warning in date_warnings:
+                detail = f"{relative}: {warning}"
+                e.metadata_warnings.append(detail)
+                write_log(log_file, f"DATE WARNING: {detail}")
             stage = "replace destination file"
             e.current_stage = stage
             e.current_path = str(relative)
@@ -1163,6 +1233,7 @@ def _copy_folders(source, destination, dry_run, secure_mode, control):
         f"Would be copied: {e.simulated} | {format_bytes(e.simulated_bytes)}",
         f"Failures: {e.failures} | {format_bytes(e.failed_bytes)}",
         f"Scan errors: {len(scan_errors)}",
+        f"Date preservation warnings: {len(e.metadata_warnings)}",
         f"Failed attempts: {e.failed_attempts}",
         f"Transferred bytes (includes retries): {format_bytes(e.transferred_bytes)}",
         f"SHA-256 verified files: {e.verified}",

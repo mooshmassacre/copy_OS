@@ -15,7 +15,7 @@ No terminal commands needed. You need **two downloads**: the program, which is t
 | **1. The program** (same file) | [**copy_OS.zip**](https://github.com/mooshmassacre/copy_OS/releases/latest/download/copy_OS.zip) | [**copy_OS.zip**](https://github.com/mooshmassacre/copy_OS/releases/latest/download/copy_OS.zip) |
 | **2. The launcher** (only yours) | [**start_copy_OS_WINDOWS.bat**](https://github.com/mooshmassacre/copy_OS/releases/latest/download/start_copy_OS_WINDOWS.bat) | [**start_copy_OS_MAC.zip**](https://github.com/mooshmassacre/copy_OS/releases/latest/download/start_copy_OS_MAC.zip) |
 
-COPY_OS needs the free **Python 3.9 or newer**. If you do not have it, install it first: [Python for Windows](https://www.python.org/downloads/windows/) or [Python for Mac](https://www.python.org/downloads/macos/).
+**You do not need to install Python first.** The launcher checks whether your computer has the latest [Python](https://www.python.org/). If not, it downloads and installs it from python.org, then opens COPY_OS. This needs an internet connection and can take a few minutes the first time.
 
 ### On Windows
 
@@ -31,7 +31,7 @@ copy_OS
 └── start_copy_OS_WINDOWS.bat   ← double-click this
 ```
 
-When installing Python, select **Add python.exe to PATH** if the installer offers it. If Windows shows a security warning or something does not open, see the [Windows guide](docs/WINDOWS_GUIDE.md).
+If Windows shows a security warning or something does not open, see the [Windows guide](docs/WINDOWS_GUIDE.md).
 
 ### On Mac
 
@@ -48,13 +48,13 @@ copy_OS
 └── start_copy_OS_MAC.command   ← double-click this
 ```
 
-The Mac launcher comes in a ZIP so that macOS keeps it openable by double-click. If macOS blocks the file the first time, see the [Mac guide](docs/MACOS_GUIDE.md).
+If Python needs to be installed, macOS asks for an administrator password. The Mac launcher comes in a ZIP so that macOS keeps it openable by double-click. If macOS blocks the file the first time, see the [Mac guide](docs/MACOS_GUIDE.md).
 
 ## Using COPY_OS
 
 Keep the files together in a folder where you can save files. Logs and reports are saved there. No additional Python packages are required.
 
-If you prefer the terminal, run `python copy_OS.py` on Windows or `python3 copy_OS.py` on macOS / Linux from that folder.
+If you prefer the terminal, install Python 3.9 or newer and run `python copy_OS.py` on Windows or `python3 copy_OS.py` on macOS / Linux from that folder.
 
 Enter the source folder, destination folder, execution mode and copy mode when prompted. The insufficient-space confirmation uses **Y** for yes. Backup profiles are not used.
 
@@ -142,6 +142,7 @@ Local automated tests cover both modes, configuration, retries, corruption rejec
 ## Updates to 1.8
 
 - One program download for everyone, with separate double-click launchers for Windows and Mac (1.8.1).
+- The launchers install the latest Python when it is missing, then open COPY_OS (1.8.2).
 - Spacebar pauses/resumes; Esc cancels.
 - macOS accepts shell-escaped and quoted folder paths from Finder drag-and-drop; Windows drive and UNC paths are preserved.
 - Users confirmed both launchers and the new controls work, and confirmed the macOS path fix. Automated Windows path tests passed; real Windows testing of the latest path fix remains pending.

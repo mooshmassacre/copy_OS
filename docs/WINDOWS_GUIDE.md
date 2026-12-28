@@ -2,16 +2,21 @@
 
 ## Download and install
 
-1. Install Python 3.9 or newer from [python.org](https://www.python.org/downloads/windows/). Select **Add python.exe to PATH** or enable the Python launcher when the installer offers those options.
-2. Download the program: [copy_OS.zip](https://github.com/mooshmassacre/copy_OS/releases/latest/download/copy_OS.zip).
-3. Download the **Windows** launcher: [start_copy_OS_WINDOWS.bat](https://github.com/mooshmassacre/copy_OS/releases/latest/download/start_copy_OS_WINDOWS.bat).
-4. Right-click **copy_OS.zip** and select **Extract All**.
-5. Move **start_copy_OS_WINDOWS.bat** into the extracted folder, next to `copy_OS.py` and `config.json`. Do not put it inside the ZIP.
-6. Double-click **start_copy_OS_WINDOWS.bat**.
+1. Download the program: [copy_OS.zip](https://github.com/mooshmassacre/copy_OS/releases/latest/download/copy_OS.zip).
+2. Download the **Windows** launcher: [start_copy_OS_WINDOWS.bat](https://github.com/mooshmassacre/copy_OS/releases/latest/download/start_copy_OS_WINDOWS.bat).
+3. Right-click **copy_OS.zip** and select **Extract All**.
+4. Move **start_copy_OS_WINDOWS.bat** into the extracted folder, next to `copy_OS.py` and `config.json`. Do not put it inside the ZIP.
+5. Double-click **start_copy_OS_WINDOWS.bat**.
 
 Windows may show a security warning the first time because the file came from the internet. If you downloaded it from the link above and want to continue, choose **Run**, or **More info > Run anyway**. If your browser holds the download, choose to keep the file.
 
-The launcher looks for a working Python 3.9+ installation through `py -3`, `python`, then `python3`. No extra Python packages are required. It does not install Python or request administrator privileges.
+### Python is installed for you
+
+Each time it opens, the launcher asks python.org for the latest Python version. If you do not have it, the launcher downloads the official installer, checks that it is signed by the Python Software Foundation, installs it and then opens COPY_OS.
+
+- Python is installed for your Windows account only, without administrator privileges.
+- Python versions you already have are not removed, except that an older update of the same version may be replaced. PATH is not changed.
+- If you are offline or the installation fails, the launcher uses any Python 3.9 or newer already on the computer.
 
 ## Start a backup
 
@@ -45,10 +50,10 @@ When started with the BAT file, logs and reports are written into the project's 
 
 | Message or symptom | What to do |
 |---|---|
-| Python 3.9 or newer was not found | Install a supported Python version with its launcher or PATH option, then open the BAT file again. |
+| COPY_OS needs Python, and it could not be installed automatically | Check your internet connection and open the launcher again. If it still fails, install Python from [python.org](https://www.python.org/downloads/windows/), then open the launcher again. |
+| The download is not a valid Python installer | The file was not opened. Try again on another network; a proxy or filter may be changing downloads. |
 | Could not find copy_OS.py | Extract `copy_OS.zip`, then move `start_copy_OS_WINDOWS.bat` into the extracted folder, next to `copy_OS.py`. |
 | Could not open the folder | Check that the drive or network share containing the launcher is available. |
-| Microsoft Store opens during Python detection | A Windows app execution alias may be handling `python`. Install Python and its launcher, or adjust the Python aliases in Windows Settings to use your installed interpreter. |
 | CONFIGURATION ERROR | Check `config.json` for valid JSON and supported English option names. |
 | Access denied or network error | Check access to both folders in File Explorer and review the reported path and error. |
 | COPY_OS exited with code ... | Read the error shown above the message before closing the window. |

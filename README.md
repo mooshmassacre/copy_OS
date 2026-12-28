@@ -143,6 +143,7 @@ Local automated tests cover both modes, configuration, retries, corruption rejec
 
 - One program download for everyone, with separate double-click launchers for Windows and Mac (1.8.1).
 - The launchers install the latest Python when it is missing, then open COPY_OS (1.8.2).
+- Folders keep their original modification and creation dates (1.8.3).
 - Spacebar pauses/resumes; Esc cancels.
 - macOS accepts shell-escaped and quoted folder paths from Finder drag-and-drop; Windows drive and UNC paths are preserved.
 - Users confirmed both launchers and the new controls work, and confirmed the macOS path fix. Automated Windows path tests passed; real Windows testing of the latest path fix remains pending.
@@ -182,6 +183,16 @@ Local automated tests cover both modes, configuration, retries, corruption rejec
 See [PERFORMANCE.md](PERFORMANCE.md) for local measurements and their limits.
 
 
-## File dates
+## File and folder dates
 
-Newly copied files retain their source modification and access times when supported. On macOS and Windows, COPY_OS also attempts to preserve creation time. The destination filesystem or network server may reject or round timestamps; any detected problems are recorded in the log and final report. Unix metadata-change time (ctime) is controlled by the operating system and cannot be restored as an edit date. Files skipped as up to date are not repaired, and folder dates are not preserved. The macOS implementation was tested locally in fast and secure modes; the Windows creation-time implementation still needs testing on Windows.
+Copied files keep their original modification and access dates. On macOS and Windows, COPY_OS also keeps the creation date.
+
+Folders inside the source keep their modification and creation dates too. COPY_OS applies them after all files are copied, because writing files into a folder changes its date. Running a backup again also corrects the dates of folders copied by earlier versions. If you cancel a backup, folder dates are applied the next time it finishes.
+
+- The destination folder you choose keeps its own dates.
+- Empty folders are not copied.
+- Files skipped as up to date are not changed.
+- The destination drive or network server may reject or round dates. Detected problems are recorded in the log and final report.
+- Unix metadata-change time (ctime) is controlled by the operating system and cannot be restored.
+
+File dates were tested in fast and secure modes on macOS and Windows 11. Folder dates were tested on Windows 11 and have not been tested on a real Mac or NAS yet.

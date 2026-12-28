@@ -65,7 +65,9 @@ def preserve_file_dates(source_info, target):
             kernel.SetFileTime.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.FILETIME), ctypes.c_void_p, ctypes.c_void_p]
             kernel.SetFileTime.restype = wintypes.BOOL
             kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-            handle = kernel.CreateFileW(str(target), 0x100, 7, None, 3, 0x80, None)
+            # Windows only opens a folder when FILE_FLAG_BACKUP_SEMANTICS is set.
+            flags = 0x02000000 if target.is_dir() else 0x80
+            handle = kernel.CreateFileW(str(target), 0x100, 7, None, 3, flags, None)
             if handle == ctypes.c_void_p(-1).value: raise ctypes.WinError(ctypes.get_last_error())
             try:
                 ticks = int((getattr(source_info, "st_birthtime", source_info.st_ctime) + 11644473600) * 10000000)
@@ -80,6 +82,40 @@ def preserve_file_dates(source_info, target):
     except (OSError, AttributeError, OverflowError) as error:
         warnings.append(f"could not preserve creation time: {error}")
     return warnings
+
+
+def dates_match(first, second):
+    def created(info):
+        return getattr(info, "st_birthtime", info.st_ctime)
+    return (abs(first.st_mtime_ns - second.st_mtime_ns) <= 2_000_000_000 and
+            abs(created(first) - created(second)) <= 2)
+
+
+# Run after all files: writing into a folder changes its modification date.
+# The destination folder chosen by the user keeps its own dates.
+def preserve_folder_dates(source, destination, files, e, log_file, control):
+    folders = {parent for _, relative, _ in files for parent in relative.parents}
+    folders.discard(Path("."))
+    updated = 0
+    for relative in sorted(folders, key=lambda item: len(item.parts), reverse=True):
+        control.checkpoint()
+        e.current_path = str(relative)
+        target = safe_path(destination / relative)
+        try:
+            if not target.is_dir():
+                continue
+            source_info = safe_path(source / relative).stat()
+            if dates_match(source_info, target.stat()):
+                continue
+            warnings = preserve_file_dates(source_info, target)
+        except OSError as error:
+            warnings = [f"could not preserve folder dates: {error}"]
+        updated += not warnings
+        for warning in warnings:
+            detail = f"{relative} (folder): {warning}"
+            e.metadata_warnings.append(detail)
+            write_log(log_file, f"DATE WARNING: {detail}")
+    write_log(log_file, f"Folder dates updated: {updated}")
 
 
 # Classify known system codes; preserve the original exception for diagnosis.
@@ -1214,6 +1250,12 @@ def _copy_folders(source, destination, dry_run, secure_mode, control):
                 "ERROR — CONTINUING",
                 None,
             )
+
+    if not dry_run:
+        e.current_stage = "Preserve folder dates"
+        update_interface(processed, total_bytes, total_files, "", 0, 0, started,
+                         "PRESERVING FOLDER DATES", None, force=True)
+        preserve_folder_dates(source, destination, files, e, log_file, control)
 
     e.result = "COMPLETED WITH FAILURES" if e.failures else ("DRY RUN COMPLETED" if dry_run else "COMPLETED")
     e.current_stage = "Finishing"

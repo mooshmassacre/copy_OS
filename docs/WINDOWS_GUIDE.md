@@ -2,15 +2,16 @@
 
 ## Download and install
 
-1. Install Python 3.9 or newer from [python.org](https://www.python.org/downloads/windows/). Enable the Python launcher or add Python to PATH when the installer offers those options.
-2. [Download the current project ZIP](https://github.com/mooshmassacre/copy_OS/archive/refs/heads/main.zip).
-3. Right-click the ZIP and select **Extract All**. Open the extracted project folder; do not run the launcher from inside the ZIP.
-4. Keep `start_copy_OS.bat`, `copy_OS.py` and `config.json` together.
-5. Double-click **start_copy_OS.bat**.
+1. Install Python 3.9 or newer from [python.org](https://www.python.org/downloads/windows/). Select **Add python.exe to PATH** or enable the Python launcher when the installer offers those options.
+2. Download the program: [copy_OS.zip](https://github.com/mooshmassacre/copy_OS/releases/latest/download/copy_OS.zip).
+3. Download the **Windows** launcher: [start_copy_OS_WINDOWS.bat](https://github.com/mooshmassacre/copy_OS/releases/latest/download/start_copy_OS_WINDOWS.bat).
+4. Right-click **copy_OS.zip** and select **Extract All**.
+5. Move **start_copy_OS_WINDOWS.bat** into the extracted folder, next to `copy_OS.py` and `config.json`. Do not put it inside the ZIP.
+6. Double-click **start_copy_OS_WINDOWS.bat**.
+
+Windows may show a security warning the first time because the file came from the internet. If you downloaded it from the link above and want to continue, choose **Run**, or **More info > Run anyway**. If your browser holds the download, choose to keep the file.
 
 The launcher looks for a working Python 3.9+ installation through `py -3`, `python`, then `python3`. No extra Python packages are required. It does not install Python or request administrator privileges.
-
-The original v1.8.0 release ZIP predates this launcher. Use the current project ZIP above to get it.
 
 ## Start a backup
 
@@ -45,7 +46,7 @@ When started with the BAT file, logs and reports are written into the project's 
 | Message or symptom | What to do |
 |---|---|
 | Python 3.9 or newer was not found | Install a supported Python version with its launcher or PATH option, then open the BAT file again. |
-| Could not find copy_OS.py | Extract the full project and keep the BAT file beside the script. |
+| Could not find copy_OS.py | Extract `copy_OS.zip`, then move `start_copy_OS_WINDOWS.bat` into the extracted folder, next to `copy_OS.py`. |
 | Could not open the folder | Check that the drive or network share containing the launcher is available. |
 | Microsoft Store opens during Python detection | A Windows app execution alias may be handling `python`. Install Python and its launcher, or adjust the Python aliases in Windows Settings to use your installed interpreter. |
 | CONFIGURATION ERROR | Check `config.json` for valid JSON and supported English option names. |

@@ -17,7 +17,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)" || {
 cd -- "$SCRIPT_DIR" || exit 1
 
 if [ ! -f "$SCRIPT_DIR/copy_OS.py" ]; then
-    printf 'Could not find copy_OS.py beside this launcher.\nExtract the complete ZIP and keep the launcher, script and config.json together.\n'
+    printf 'Could not find copy_OS.py in this folder:\n%s\n\n' "$SCRIPT_DIR"
+    printf '1. Double-click copy_OS.zip to extract it.\n2. Move start_copy_OS_MAC.command into the extracted folder, next to copy_OS.py.\n3. Double-click start_copy_OS_MAC.command again.\n'
     pause_on_error
     exit 1
 fi

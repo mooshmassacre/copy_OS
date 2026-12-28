@@ -49,9 +49,12 @@ pause
 exit /b %COPY_OS_EXIT%
 
 :script_missing
-echo Could not find copy_OS.py beside this launcher.
-echo Extract the complete project ZIP before running this file.
-echo Keep start_copy_OS.bat, copy_OS.py and config.json in the same folder.
+echo Could not find copy_OS.py in this folder:
+echo "%~dp0"
+echo.
+echo 1. Right-click copy_OS.zip and choose Extract All.
+echo 2. Move start_copy_OS_WINDOWS.bat into the extracted folder, next to copy_OS.py.
+echo 3. Double-click start_copy_OS_WINDOWS.bat again.
 :failed
 popd
 pause

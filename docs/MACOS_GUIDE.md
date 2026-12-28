@@ -1,12 +1,22 @@
 # macOS user guide — COPY_OS 1.8
 
-## Start with two clicks
+## Download and start
 
-1. Install Python 3.9 or newer if it is not already available.
-2. [Download the current project ZIP](https://github.com/mooshmassacre/copy_OS/archive/refs/heads/main.zip) and extract it with Archive Utility.
-3. Keep `start_copy_OS.command`, `copy_OS.py` and `config.json` in the same writable folder.
-4. Double-click **start_copy_OS.command**. COPY_OS opens in Terminal.
-5. Enter the source and destination folder paths and select your copy mode. Try Dry Run first.
+1. Install Python 3.9 or newer from [python.org](https://www.python.org/downloads/macos/) if it is not already available.
+2. Download the program: [copy_OS.zip](https://github.com/mooshmassacre/copy_OS/releases/latest/download/copy_OS.zip).
+3. Download the **Mac** launcher: [start_copy_OS_MAC.zip](https://github.com/mooshmassacre/copy_OS/releases/latest/download/start_copy_OS_MAC.zip).
+4. Double-click each ZIP to extract it. Safari may already have done this for you.
+5. Move **start_copy_OS_MAC.command** into the extracted `copy_OS` folder, next to `copy_OS.py` and `config.json`.
+6. Double-click **start_copy_OS_MAC.command**. COPY_OS opens in Terminal.
+7. Enter the source and destination folder paths and select your copy mode. Try Dry Run first.
+
+### If macOS blocks the launcher
+
+macOS may say it cannot verify the file because it came from the internet. If you downloaded it from the link above and want to continue:
+
+1. Close the message without moving the file to the Trash.
+2. Open **System Settings > Privacy & Security** and scroll down to **Security**.
+3. Next to the message about `start_copy_OS_MAC.command`, click **Open Anyway** and confirm.
 
 The launcher searches PATH and common Homebrew and python.org installation locations. It does not install Python and is not a standalone application with Python bundled.
 
@@ -21,21 +31,14 @@ Press **Spacebar** to pause/resume or **Esc** to cancel. See the [keyboard contr
 ## Troubleshooting
 
 - **Python not found:** install Python 3.9+ from [python.org](https://www.python.org/downloads/macos/), then open the launcher again.
-- **Missing copy_OS.py:** extract the complete project and keep its files together.
+- **Could not find copy_OS.py:** move `start_copy_OS_MAC.command` into the extracted `copy_OS` folder, next to `copy_OS.py`.
 - **Opens in an editor:** choose **Open With > Terminal**.
-- **Permission denied:** if extraction removed executable permissions, open Terminal in the extracted folder and run once:
-
-```sh
-chmod +x start_copy_OS.command
-```
-
-- **macOS blocks the downloaded file:** review the source and use macOS's normal Open/Privacy & Security workflow. The launcher does not bypass system protections.
+- **Permission denied or no access privileges:** download `start_copy_OS_MAC.zip` again and extract it by double-clicking it in Finder. Downloading the `.command` file on its own removes its permission to open.
+- **macOS blocks the downloaded file:** see [If macOS blocks the launcher](#if-macos-blocks-the-launcher).
 - **Folder access denied:** check the selected paths and any macOS folder/network-volume access prompts.
 - **Nonzero exit code:** read the error displayed above the message; the launcher waits for Enter.
 
 The launcher was tested locally with Dry Run, paths containing spaces, missing-script handling and error exit codes. The user confirmed successful double-click execution on macOS.
-
-The original v1.8.0 release archive predates this launcher; use the current project ZIP linked above.
 
 Copyright (c) 2026 @moosmassacre <mooshmassacre@mail.com>. MIT License.
 

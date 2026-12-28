@@ -6,47 +6,55 @@ A Python file-copy and NAS backup utility with fast and SHA-256-verified copy mo
 
 Copyright (c) 2026 @moosmassacre <mooshmassacre@mail.com>. Licensed under the MIT License; see LICENSE.
 
-## Download — Windows and macOS
+## Download
 
-[Download the unified package](https://github.com/mooshmassacre/copy_OS/archive/refs/heads/main.zip). Extract the ZIP, then open **start_copy_OS.bat** on Windows or **start_copy_OS.command** on macOS. Both launch the same `copy_OS.py` and require Python 3.9+.
+No terminal commands needed. You need **two downloads**: the program, which is the same for everyone, and the launcher for **your** computer.
 
-The original v1.8.0 tag is preserved and predates these fixes. Use the current package above for Spacebar/Esc controls and macOS dragged-folder support.
+| | Windows | Mac |
+|---|---|---|
+| **1. The program** (same file) | [**copy_OS.zip**](https://github.com/mooshmassacre/copy_OS/releases/latest/download/copy_OS.zip) | [**copy_OS.zip**](https://github.com/mooshmassacre/copy_OS/releases/latest/download/copy_OS.zip) |
+| **2. The launcher** (only yours) | [**start_copy_OS_WINDOWS.bat**](https://github.com/mooshmassacre/copy_OS/releases/latest/download/start_copy_OS_WINDOWS.bat) | [**start_copy_OS_MAC.zip**](https://github.com/mooshmassacre/copy_OS/releases/latest/download/start_copy_OS_MAC.zip) |
 
-## Requirements and startup
+COPY_OS needs the free **Python 3.9 or newer**. If you do not have it, install it first: [Python for Windows](https://www.python.org/downloads/windows/) or [Python for Mac](https://www.python.org/downloads/macos/).
 
-Python 3.9 or later. No additional packages are required. Use a terminal with ANSI support. Keep `copy_OS.py` and `config.json` in the same directory.
+### On Windows
 
-### Windows — double-click launcher
+1. Right-click **copy_OS.zip** and choose **Extract All**.
+2. Move **start_copy_OS_WINDOWS.bat** into the extracted folder, next to `copy_OS.py`.
+3. Double-click **start_copy_OS_WINDOWS.bat**.
 
-1. Install Python 3.9+ with its launcher or PATH option.
-2. [Download the current project ZIP](https://github.com/mooshmassacre/copy_OS/archive/refs/heads/main.zip) and extract it.
-3. Double-click **start_copy_OS.bat** in the extracted folder.
-
-Keep the BAT file, `copy_OS.py` and `config.json` together. The launcher detects Python and runs from the project folder, where logs and reports will be saved. The original v1.8.0 release ZIP does not include this launcher.
-
-See the [Windows user guide](docs/WINDOWS_GUIDE.md) for setup, controls and troubleshooting.
-
-Optional terminal command:
-
-```powershell
-python copy_OS.py
+```text
+copy_OS
+├── copy_OS.py
+├── config.json
+├── LICENSE
+└── start_copy_OS_WINDOWS.bat   ← double-click this
 ```
 
-### macOS — double-click launcher
+When installing Python, select **Add python.exe to PATH** if the installer offers it. If Windows shows a security warning or something does not open, see the [Windows guide](docs/WINDOWS_GUIDE.md).
 
-1. Install Python 3.9+ if needed.
-2. [Download the current project ZIP](https://github.com/mooshmassacre/copy_OS/archive/refs/heads/main.zip) and extract it.
-3. Double-click **start_copy_OS.command** to open COPY_OS in Terminal.
+### On Mac
 
-Keep the launcher, `copy_OS.py` and `config.json` together. Logs and reports are saved beside the script. The original v1.8.0 release ZIP does not include the launcher.
+1. Double-click **copy_OS.zip** to extract it, if your browser has not done so already.
+2. Do the same with **start_copy_OS_MAC.zip**. You get **start_copy_OS_MAC.command**.
+3. Move **start_copy_OS_MAC.command** into the extracted `copy_OS` folder, next to `copy_OS.py`.
+4. Double-click **start_copy_OS_MAC.command**.
 
-See the [macOS user guide](docs/MACOS_GUIDE.md) for setup and troubleshooting.
-
-Optional terminal command on macOS / Linux:
-
-```sh
-python3 copy_OS.py
+```text
+copy_OS
+├── copy_OS.py
+├── config.json
+├── LICENSE
+└── start_copy_OS_MAC.command   ← double-click this
 ```
+
+The Mac launcher comes in a ZIP so that macOS keeps it openable by double-click. If macOS blocks the file the first time, see the [Mac guide](docs/MACOS_GUIDE.md).
+
+## Using COPY_OS
+
+Keep the files together in a folder where you can save files. Logs and reports are saved there. No additional Python packages are required.
+
+If you prefer the terminal, run `python copy_OS.py` on Windows or `python3 copy_OS.py` on macOS / Linux from that folder.
 
 Enter the source folder, destination folder, execution mode and copy mode when prompted. The insufficient-space confirmation uses **Y** for yes. Backup profiles are not used.
 
@@ -133,7 +141,7 @@ Local automated tests cover both modes, configuration, retries, corruption rejec
 
 ## Updates to 1.8
 
-- Unified Windows/macOS package with both double-click launchers.
+- One program download for everyone, with separate double-click launchers for Windows and Mac (1.8.1).
 - Spacebar pauses/resumes; Esc cancels.
 - macOS accepts shell-escaped and quoted folder paths from Finder drag-and-drop; Windows drive and UNC paths are preserved.
 - Users confirmed both launchers and the new controls work, and confirmed the macOS path fix. Automated Windows path tests passed; real Windows testing of the latest path fix remains pending.
